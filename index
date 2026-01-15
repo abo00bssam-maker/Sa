@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حل مسألة رياضية - عرض متحرك</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #1a202c;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .chalkboard {
+            background-color: #22303c;
+            border: 15px solid #3d4f5f;
+            border-radius: 10px;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.5), 0 20px 50px rgba(0,0,0,0.8);
+            width: 100%;
+            max-width: 850px;
+            min-height: 650px;
+            padding: 40px;
+            position: relative;
+        }
+
+        .line-container {
+            margin-bottom: 22px;
+            line-height: 1.8;
+            min-height: 1.8em;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em;
+            background-color: #ffd700;
+            margin-right: 4px;
+            animation: blink 0.5s step-end infinite;
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1 }
+            50% { opacity: 0 }
+        }
+
+        .math-highlight {
+            color: #63b3ed;
+            font-weight: bold;
+        }
+
+        .final-result {
+            color: #48bb78;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: 2px solid #48bb78;
+            padding: 10px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .question-box {
+            background-color: rgba(255, 215, 0, 0.1);
+            border: 1px dashed #ffd700;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .btn-replay {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #e53e3e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-replay:hover {
+            transform: scale(1.05);
+            background: #c53030;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chalkboard">
+        <div id="canvas"></div>
+    </div>
+
+    <button id="replayBtn" class="btn-replay" onclick="resetBoard()">إعادة الشرح ↻</button>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const replayBtn = document.getElementById('replayBtn');
+
+        const script = [
+            { text: "📝 حل مسألة رياضية", style: "text-2xl font-bold text-yellow-400 border-b-2 border-yellow-500 pb-2 mb-4" },
+            { text: "السؤال: كتاب سعره الأصلي 500 ريال، تم تخفيض سعره بنسبة 5%، ثم خُفض مرة أخرى بنسبة 10%، احسب السعر النهائي للكتاب بعد التخفيضين؟", style: "question-box text-lg text-white font-semibold italic" },
+            { text: "--------------------------------------------------", style: "text-gray-500" },
+            { text: "الخطوة الأولى: حساب التخفيض الأول (5%)", style: "text-xl font-bold text-blue-300" },
+            { text: "قيمة الخصم الأول = 500 × 0.05 = 25 ريال.", style: "text-lg" },
+            { text: "السعر بعد الخصم الأول = 500 - 25 = 475 ريال.", style: "text-lg math-highlight" },
+            { text: "--------------------------------------------------", style: "text-gray-500" },
+            { text: "الخطوة الثانية: حساب التخفيض الثاني (10%)", style: "text-xl font-bold text-blue-300" },
+            { text: "ملاحظة: الخصم الثاني يُحسب من السعر الجديد (475 ريال).", style: "text-md text-orange-400" },
+            { text: "قيمة الخصم الثاني = 475 × 0.10 = 47.5 ريال.", style: "text-lg" },
+            { text: "عملية الطرح النهائية: 475 - 47.5 =", style: "text-lg" },
+            { text: "السعر النهائي بعد التخفيضين: 427.5 ريال", style: "final-result" }
+        ];
+
+        async function typeLine(item) {
+            const lineDiv = document.createElement('div');
+            lineDiv.className = "line-container " + (item.style || "");
+            const textSpan = document.createElement('span');
+            const cursorSpan = document.createElement('span');
+            cursorSpan.className = "cursor";
+            
+            lineDiv.appendChild(textSpan);
+            lineDiv.appendChild(cursorSpan);
+            canvas.appendChild(lineDiv);
+
+            const fullText = item.text;
+            for (let i = 1; i <= fullText.length; i++) {
+                textSpan.innerText = fullText.substring(0, i);
+                await new Promise(r => setTimeout(r, 45)); 
+                window.scrollTo(0, document.body.scrollHeight);
+            }
+            
+            cursorSpan.remove(); 
+            await new Promise(r => setTimeout(r, 900)); 
+        }
+
+        async function startPresentation() {
+            canvas.innerHTML = '';
+            replayBtn.style.display = 'none';
+            for (const line of script) {
+                await typeLine(line);
+            }
+            replayBtn.style.display = 'block';
+        }
+
+        function resetBoard() {
+            startPresentation();
+        }
+
+        window.onload = () => {
+            setTimeout(startPresentation, 500);
+        };
+    </script>
+</body>
+</html>
+
